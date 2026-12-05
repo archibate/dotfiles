@@ -2,7 +2,8 @@
 """Append a health snapshot of each proxy provider to health.log
 (or $HEALTHLOG_PATH). Meant to run every minute.
 
-- provider: one line per provider per run: alive/total, best delay
+- provider: one line per airport provider (airport, airport2, ...) per run: alive/total, best delay
+- nodes: the node names of each provider, tab separated, written when they change
 - group: the selected node of every url-test/fallback group, written when it
   changes (and on the first run), so switches are visible to the minute
 - tests: every test result of every group member against that group's test
@@ -13,6 +14,7 @@
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -58,15 +60,19 @@ def snapshot(state):
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
     out = []
     providers = get(base, secret, "/providers/proxies")["providers"]
-    for name in ("airport", "airport2", "airport3"):
-        entry = providers.get(name)
-        if not entry:
-            out.append(f"{stamp}\tprovider={name}\tmissing")
-            continue
+    # every airport provider in the config (airport, airport2, ...), so adding or removing one needs no edit here
+    for name in sorted(n for n in providers if re.fullmatch(r"airport\d*", n)):
+        entry = providers[name]
         nodes = entry.get("proxies") or []
         if not nodes:
             out.append(f"{stamp}\tprovider={name}\tempty")
             continue
+        # which nodes belong to this airport, written when it changes (and after rotation),
+        # so readers can tell airports apart without guessing from node names
+        names = "\t".join(d["name"] for d in nodes)
+        if state.setdefault("members", {}).get(name) != names:
+            state["members"][name] = names
+            out.append(f"{stamp}\tnodes={name}\t{names}")
         alive = [d for d in nodes if d.get("alive")]
         delays = [h[-1]["delay"] for d in alive if (h := d.get("history") or []) and h[-1]["delay"]]
         best = min(delays) if delays else None
@@ -113,13 +119,14 @@ def snapshot(state):
 
 def main():
     state = load_state()
+    if LOG.exists() and LOG.stat().st_size > MAX_BYTES:
+        LOG.replace(LOG.with_suffix(".log.1"))
+        state.pop("members", None)  # the new file needs its own node lists
     try:
         lines = snapshot(state)
     except Exception as exc:
         lines = [f"{time.strftime('%Y-%m-%dT%H:%M:%S')}\terror={type(exc).__name__}: {exc}"]
     LOG.parent.mkdir(parents=True, exist_ok=True)
-    if LOG.exists() and LOG.stat().st_size > MAX_BYTES:
-        LOG.replace(LOG.with_suffix(".log.1"))
     with LOG.open("a") as fh:
         fh.write("\n".join(lines) + "\n")
     STATE.write_text(json.dumps(state, ensure_ascii=False))

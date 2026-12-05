@@ -156,7 +156,10 @@ window-rule {
 }
 
 // ---- Autostart (replaces i3 `autostart` file; X11 bits dropped) ----
-spawn-at-startup "waybar"
+// waybar runs as its systemd user unit, which restarts it after a crash.
+// Started here, not with `systemctl enable`, so a fresh clone needs no extra step.
+// Falls back to a plain waybar when niri does not run as a systemd session.
+spawn-sh-at-startup "systemctl --user start waybar.service || waybar"
 spawn-at-startup "mako"
 spawn-at-startup "waypaper" "--restore"
 // dex handles XDG autostart .desktop entries, same as under i3.
@@ -165,7 +168,7 @@ spawn-at-startup "dex" "--autostart" "--environment" "niri"
 spawn-at-startup "kanshi"
 
 // 语音输入靠它把转写结果敲进当前窗口
-spawn-at-startup "ydotoold"
+spawn-sh-at-startup "systemctl --user start ydotool.service || ydotoold"
 // niri 26.04 spawns xwayland-satellite itself and sets DISPLAY for children —
 // just having the binary installed is enough. No manual spawn / DISPLAY needed.
 

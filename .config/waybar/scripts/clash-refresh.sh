@@ -10,7 +10,10 @@ notify() {
 }
 
 failed=""
-for p in airport airport2 airport3; do
+# every airport provider in the config (airport, airport2, ...)
+providers=$(curl -s -m 10 -H "Authorization: Bearer $secret" http://127.0.0.1:9090/providers/proxies \
+    | jq -r '.providers | keys[] | select(test("^airport[0-9]*$"))')
+for p in $providers; do
     if ! curl -s -m 60 -o /dev/null -X PUT -H "Authorization: Bearer $secret" \
         "http://127.0.0.1:9090/providers/proxies/$p"; then
         failed="$failed $p"

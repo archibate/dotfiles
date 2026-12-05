@@ -3,7 +3,7 @@
 # Shows the real exit node with its airport, e.g. "204ms 机场2 日本01".
 # Usage: clash-ping.sh [GROUP TEST_URL EXPECTED_CODE ICON_CODEPOINT NAME]
 #   default follows the Proxy group and tests gstatic (204);
-#   the Claude module runs: clash-ping.sh Anthropic https://api.anthropic.com/api/hello 200 f06a9 claude
+#   the Claude module runs: clash-ping.sh Anthropic https://api.anthropic.com/api/hello 200 f06c4 claude
 # One failed probe shows yellow "抖", three in a row (~15s) show red "down".
 # Left click re-tests all nodes without restarting (clash-kick.sh), middle click
 # restarts clash (clash-restart.sh), right click refreshes subscriptions.
@@ -52,7 +52,7 @@ leaf=${chain##* → }
 read -r label delay tested < <(api GET /providers/proxies 2>/dev/null | jq -r --arg n "$leaf" --arg u "$TEST_URL" '
     [.providers | to_entries[] | .key as $prov | .value.proxies[] | select(.name == $n)
      | {prov: $prov, h: (.extra[$u].history[-1] // .history[-1] // {})}][0] // {prov: "", h: {}}
-    | (if .prov == "airport" then "机场1" elif .prov == "airport2" then "机场2" elif .prov == "airport3" then "机场3" else "" end) as $air
+    | (if (.prov | test("^airport[0-9]*$")) then "机场" + (.prov | ltrimstr("airport") | if . == "" then "1" else . end) else "" end) as $air
     | ($n | sub(" *- *[0-9.]+倍率$"; "") | sub("^[A-Z]+丨"; "") | sub("\\|.*$"; "") | gsub("[\\x{1F1E6}-\\x{1F1FF}]"; "") | gsub(" "; "")) as $short
     | "\(if $air == "" then $short else $air + "_" + $short end) \(.h.delay // 0) \(.h.time // "" | .[11:19])"' 2>/dev/null)
 label=${label:-$leaf}
