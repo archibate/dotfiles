@@ -36,7 +36,6 @@ window#waybar {
 #custom-clash,
 #custom-clash-claude,
 #custom-claude-usage,
-#custom-kimi-usage,
 #custom-codex-usage,
 #custom-earbuds,
 #pulseaudio,
@@ -74,7 +73,6 @@ window#waybar {
 #custom-clash.warning,
 #custom-clash-claude.warning,
 #custom-claude-usage.warning,
-#custom-kimi-usage.warning,
 #custom-codex-usage.warning,
 #custom-earbuds.warning,
 #disk.warning,
@@ -88,7 +86,6 @@ window#waybar {
 #custom-clash.critical,
 #custom-clash-claude.critical,
 #custom-claude-usage.critical,
-#custom-kimi-usage.critical,
 #custom-codex-usage.critical,
 #custom-earbuds.critical,
 #disk.critical,
@@ -115,7 +112,6 @@ window#waybar {
 
 #custom-earbuds.off,
 #custom-claude-usage.stale,
-#custom-kimi-usage.stale,
 #custom-codex-usage.stale {
     color: #565f89;
 }
