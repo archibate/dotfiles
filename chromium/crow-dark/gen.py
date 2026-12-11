@@ -10,7 +10,7 @@
 import os
 
 BG = (0x1A, 0x1B, 0x26)  # Tokyo Night 底色，白底网页会变成这个
-FG = (0xC0, 0xCA, 0xF5)  # Tokyo Night 字色，黑字会变成这个
+FG = (0xDC, 0xE2, 0xF8)  # 黑字会变成这个；照片最亮也只能亮到这里，太暗照片会蒙一层淡紫雾
 K = 2.5                  # 鲜艳度放大倍数：越大照片越准，网页自己的彩色越艳
 
 W = (0.2126, 0.7152, 0.0722)  # 亮度权重
@@ -55,14 +55,30 @@ media = inv3(p0)
 media_off = [-sum(media[r][c] for c in range(3)) for r in range(3)]
 
 MEDIA = "img, video, canvas, embed, object, iframe, svg image"
+# 写在 style 属性里的背景图（B 站空间头图就是这样贴的）；样式表里的背景图光靠 CSS 认不出来
+INLINE_BG = '[style*="background"][style*="url("]'
+FLIP = svg_filter(matrix_values(media, media_off))
 
 css = f"""/* gen.py 生成的，别手改 */
 html:not([data-crow-off]) {{
   filter: url("{svg_filter(matrix_values(page, page_off))}") !important;
-  background-color: #fff !important;
 }}
-html:not([data-crow-off]) :is({MEDIA}) {{
-  filter: url("{svg_filter(matrix_values(media, media_off))}") !important;
+/* 最底下垫一张白纸，没背景色的网页翻过来也是暗的。不能直接涂在 html 上：
+   那样 body 的背景不再往画布上传，会盖住 z-index 为负的东西（B 站空间头图） */
+html:not([data-crow-off])::before {{
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2147483647 !important;
+  background: #fff !important;
+  pointer-events: none !important;
+}}
+html:not([data-crow-off]) :is({MEDIA}, {INLINE_BG}) {{
+  filter: url("{FLIP}") !important;
+}}
+/* 已经翻回原色的块里面的图片别再翻一次 */
+html:not([data-crow-off]) {INLINE_BG} :is({MEDIA}, {INLINE_BG}) {{
+  filter: none !important;
 }}
 """
 

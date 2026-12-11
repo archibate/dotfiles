@@ -7,4 +7,5 @@
 - 装载：`~/.config/chromium-flags.conf` 里的 `--load-extension` 每次启动 Chromium 都会带上它
 - 调颜色：改 `gen.py` 顶上的 `BG`、`FG`、`K`，跑 `python3 gen.py`，再到 `chrome://extensions` 点小乌鸦的刷新
 - 记住的网站存在扩展自己的 `storage.local`（`sites` 列表），按主机名记，`www.` 去掉；子域名分开记
-- 已知局限：写在 CSS 里的背景图不会被翻回来，会跟着整页反色；iframe 里的内容跟外层一起翻
+- 背景图：写在 `style` 属性里的（B 站空间头图那种）会翻回原色；写在样式表里的认不出来，会跟着整页反色
+- iframe 里的内容跟外层一起翻
