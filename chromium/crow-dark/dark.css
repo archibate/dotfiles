@@ -19,3 +19,7 @@ html:not([data-crow-off]) :is(img, video, canvas, embed, object, iframe, svg ima
 html:not([data-crow-off]) [style*="background"][style*="url("] :is(img, video, canvas, embed, object, iframe, svg image, [style*="background"][style*="url("]) {
   filter: none !important;
 }
+/* 全屏的那一块被浏览器拎到最上层，整页那层颜色管不到它，里面的图片视频照原样放 */
+html:not([data-crow-off]) :is(:fullscreen, :fullscreen *):is(img, video, canvas, embed, object, iframe, svg image, [style*="background"][style*="url("]) {
+  filter: none !important;
+}

@@ -80,6 +80,10 @@ html:not([data-crow-off]) :is({MEDIA}, {INLINE_BG}) {{
 html:not([data-crow-off]) {INLINE_BG} :is({MEDIA}, {INLINE_BG}) {{
   filter: none !important;
 }}
+/* 全屏的那一块被浏览器拎到最上层，整页那层颜色管不到它，里面的图片视频照原样放 */
+html:not([data-crow-off]) :is(:fullscreen, :fullscreen *):is({MEDIA}, {INLINE_BG}) {{
+  filter: none !important;
+}}
 """
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark.css"), "w") as f:
