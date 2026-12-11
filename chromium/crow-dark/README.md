@@ -1,0 +1,10 @@
+# 小乌鸦暗色 🐦‍⬛
+
+按网站记住的暗色开关。点工具栏的月牙（或 `Alt+Shift+D`），当前网站变成 Tokyo Night 暗色，再点一下变回来，不用刷新；点亮过的网站下次打开自动变暗，没点过的网站小乌鸦不进去。
+
+做法是往网页上盖一层 `dark.css`：整页过一个颜色矩阵（亮度反过来、鲜艳度放大、映射到 Tokyo Night 的底色和字色），图片和视频再过一个逆矩阵翻回原色。网页自己的脚本一行都不碰，像 Dark Mode 扩展那样替换 `attachShadow`、`insertRule` 会把 Kimi 这类网页弄成黑屏。
+
+- 装载：`~/.config/chromium-flags.conf` 里的 `--load-extension` 每次启动 Chromium 都会带上它
+- 调颜色：改 `gen.py` 顶上的 `BG`、`FG`、`K`，跑 `python3 gen.py`，再到 `chrome://extensions` 点小乌鸦的刷新
+- 记住的网站存在扩展自己的 `storage.local`（`sites` 列表），按主机名记，`www.` 去掉；子域名分开记
+- 已知局限：写在 CSS 里的背景图不会被翻回来，会跟着整页反色；iframe 里的内容跟外层一起翻

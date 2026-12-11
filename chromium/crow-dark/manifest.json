@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "小乌鸦暗色",
+  "version": "0.1.0",
+  "description": "按网站记住的暗色开关。只往网页上盖一层样式，不碰网页自己的脚本。",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "bg.js" },
+  "action": {
+    "default_title": "小乌鸦：这个网站变暗 / 变回来",
+    "default_icon": { "16": "icons/off16.png", "32": "icons/off32.png" }
+  },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+D" } }
+  },
+  "icons": { "48": "icons/on48.png", "128": "icons/on128.png" }
+}
